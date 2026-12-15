@@ -1,0 +1,3 @@
+﻿consulted_at,city,state,country,weather_time,temperature_c,feels_like_c,humidity_percent,wind_kmh,precipitation_mm,condition,rain_probability_percent
+2026-12-15T03:08:40-03:00,Santo André,São Paulo,Brasil,2026-12-15T03:00,24.4,27.1,81,10.3,0.0,Nublado,91
+2026-12-15T03:09:03-03:00,Santo André,São Paulo,Brasil,2026-12-15T03:00,24.4,27.1,81,10.3,0.0,Nublado,91
