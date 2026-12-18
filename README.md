@@ -1,8 +1,8 @@
-# Isobara — Weather Intelligence
+# Isobara v2 · Previsão do tempo
 
 <p align="center">
   <strong>Consulte. Analise. Entenda o clima.</strong><br>
-  Aplicação meteorológica de linha de comando desenvolvida em Python.
+  Painel meteorológico e aplicativo de terminal desenvolvidos em Python e JavaScript.
 </p>
 
 <p align="center">
@@ -11,147 +11,103 @@
   <img src="https://img.shields.io/badge/Matplotlib-Data%20Visualization-11557C?style=for-the-badge&logo=plotly&logoColor=white" alt="Matplotlib">
   <img src="https://img.shields.io/badge/Open--Meteo-Weather%20API-38A169?style=for-the-badge" alt="Open-Meteo">
   <br>
-  <img src="https://img.shields.io/badge/tests-6%2F6%20passing-brightgreen?style=flat-square&logo=python&logoColor=white" alt="6 tests passing">
   <img src="https://img.shields.io/badge/storage-CSV-4479A1?style=flat-square" alt="CSV storage">
-  <img src="https://img.shields.io/badge/interface-CLI-555555?style=flat-square" alt="Command-line interface">
+  <img src="https://img.shields.io/badge/interface-Web%20%7C%20CLI-555555?style=flat-square" alt="Web e terminal">
 </p>
 
 ---
 
-## O que é o Isobara?
+**A versão 2.0.0 traz o Isobara para o navegador.** Consulte uma cidade brasileira, explore as próximas 24 horas e compare a previsão de sete dias com a de outra cidade. Quem já usa o terminal pode continuar gerando relatórios PNG e consultando o mesmo histórico CSV.
 
-O **Isobara** é uma aplicação de linha de comando que consulta e organiza informações meteorológicas de cidades brasileiras. Desenvolvido em Python, o projeto utiliza a API da **Open-Meteo** para obter condições atuais e previsões para os próximos sete dias.
+[Instalação](#como-executar) · [Novidades da v2](#novidades-da-v2) · [Arquitetura](#arquitetura) · [Testes](#testes-automatizados) · [Fontes](#fonte-e-atribuição-dos-dados)
 
-Além de apresentar os dados, o Isobara calcula indicadores de temperatura, mantém um histórico local das consultas e gera gráficos para facilitar a interpretação da previsão.
+![Painel do Isobara v2 em tema escuro com previsão para São Paulo, gráfico horário e próximos sete dias](docs/images/painel.jpg)
 
-O projeto foi desenvolvido como estudo prático e projeto de portfólio, reunindo integração com APIs REST, processamento de JSON, organização modular, persistência de dados, análise e visualização.
+*Captura de uma consulta de exemplo. Valores e avisos representam o momento da captura. Consulte o painel atualizado e os canais oficiais para verificar as condições atuais.*
 
----
+## Novidades da v2
 
-## O que ele entrega?
+| Recurso | Como funciona |
+|---|---|
+| Interface responsiva | Painel para computador e celular, com paisagem ilustrada, temas claro e escuro e preferência salva no navegador. |
+| Busca e favoritos | Pesquise pelo nome, confira o estado e selecione a estrela para guardar uma cidade. A última cidade consultada volta ao abrir o painel. |
+| Previsão por hora | Alterne entre temperatura, probabilidade de chuva e vento. Selecione um horário para ver sensação térmica, umidade, precipitação e UV. |
+| Sete dias | Abra qualquer dia para consultar a tabela horária, a duração do dia, o vento máximo e o volume de chuva previsto. |
+| Condições em detalhe | Confira visibilidade, pressão ao nível do mar, ponto de orvalho, nebulosidade, direção do vento, rajadas, nascer e pôr do sol. |
+| Mapa interativo | Alterne a variável em nove pontos da região. Clique no mapa para consultar a previsão de outra coordenada. Os marcadores são estimativas pontuais, sem cobertura contínua de radar. |
+| Qualidade do ar | Acompanhe o índice europeu e as concentrações estimadas de PM2,5, PM10, ozônio e dióxido de nitrogênio. |
+| Avisos do INMET | Veja os avisos vigentes e futuros cuja área inclui o ponto consultado. Confira a severidade, o período e o link oficial. |
+| Localização | Use a posição fornecida pelo navegador após conceder permissão. A busca manual continua disponível. |
+| Comparação | Coloque duas cidades lado a lado para comparar temperatura, sensação, umidade, vento e previsão diária. |
+| Histórico meteorológico | Explore a faixa entre mínima e máxima e a precipitação dos 30 dias anteriores. Selecione uma barra para obter os valores da data. |
+| Aplicativo instalável | Instale a PWA em navegadores compatíveis e reabra a última previsão de cidade armazenada quando estiver sem rede. |
 
-### Consulta meteorológica
+### Comparação e histórico
 
-- Pesquisa cidades brasileiras pelo nome.
-- Apresenta opções de localização para diferenciar cidades com nomes iguais.
-- Consulta temperatura, sensação térmica, umidade relativa, velocidade do vento e precipitação.
-- Exibe a condição meteorológica em linguagem legível a partir dos códigos WMO retornados pela API.
+| São Paulo e Curitiba | Últimos 30 dias |
+|:---:|:---:|
+| ![Comparação entre São Paulo e Curitiba](docs/images/comparacao.jpg) | ![Temperaturas diárias dos últimos 30 dias](docs/images/historico.jpg) |
 
-### Previsão e análise
+A comparação alinha as previsões pela data local de cada cidade. O gráfico histórico usa estimativas meteorológicas da Open-Meteo. Já o botão **Histórico** mostra as dez últimas consultas salvas no computador, mesmo que sejam de cidades diferentes.
 
-- Previsão diária para sete dias.
-- Temperaturas mínimas e máximas previstas.
-- Probabilidade máxima diária de precipitação.
-- Identificação da maior máxima e da menor mínima do período.
-- Cálculo da média das temperaturas médias e da amplitude térmica.
+### O que continua disponível da primeira versão
 
-### Histórico e visualização
-
-- Registro automático das consultas em arquivo CSV.
-- Consulta das dez pesquisas mais recentes pelo terminal.
-- Preservação e migração do histórico criado por uma versão anterior do projeto.
-- Geração de gráfico de temperaturas máximas, médias e mínimas.
-- Geração de gráfico de probabilidade de precipitação.
-- Exportação dos gráficos em arquivos PNG.
-
----
-
-## Como funciona?
-
-### Fluxo de consulta
-
-```text
-1. Usuário informa o nome de uma cidade
-                  |
-                  v
-2. Isobara consulta a Geocoding API
-                  |
-                  v
-3. Usuário seleciona uma localização
-                  |
-                  v
-4. Isobara obtém latitude e longitude
-                  |
-                  v
-5. Weather Forecast API retorna os dados
-                  |
-                  v
-6. O programa apresenta e analisa as informações
-             /          |          \
-            v           v           v
-       Terminal      Histórico     Gráficos
-                       CSV           PNG
-```
-
-### APIs utilizadas
-
-| Serviço | Endpoint | Responsabilidade |
-|---|---|---|
-| Open-Meteo Geocoding API | `geocoding-api.open-meteo.com/v1/search` | Localizar cidades e obter coordenadas geográficas. |
-| Open-Meteo Forecast API | `api.open-meteo.com/v1/forecast` | Consultar condições atuais e previsão diária. |
-
-A aplicação envia latitude, longitude, variáveis meteorológicas solicitadas, período de previsão e fuso horário automático. As respostas JSON são interpretadas pelo Python e encaminhadas aos módulos responsáveis por exibição, análise, armazenamento e gráficos.
-
----
+- Menu de terminal com busca de cidades, condições atuais e previsão semanal.
+- Análise de temperatura com maior máxima, menor mínima, média das médias diárias e amplitude do período.
+- Migração do CSV antigo ao gravar uma nova consulta e geração de gráficos PNG pelo terminal.
 
 ## Arquitetura
 
-O projeto utiliza uma organização modular para separar a interface de terminal, a comunicação com serviços externos, a análise dos dados e a persistência.
-
-```text
-                         ISOBARA
-                            |
-                            v
-                       main.py (CLI)
-                            |
-          +-----------------+------------------+
-          |                 |                  |
-          v                 v                  v
-      services/          analysis/          storage/
-          |                 |                  |
-          v                 v                  v
-   Open-Meteo APIs    temperature.py      history.py
-          |                                    |
-          v                                    v
-   Dados meteorológicos                     history.csv
-          |
-          v
-   visualization/
-          |
-          v
-      charts.py
-          |
-          v
-     Relatórios PNG
+```mermaid
+flowchart TD
+  A[Navegador ou PWA] --> B[web.py]
+  C[Terminal] --> D[main.py]
+  B --> E[Serviços Python]
+  D --> E
+  E --> F[Open-Meteo]
+  B --> G[INMET]
+  A --> H[Leaflet e OpenStreetMap]
+  B --> I[Análise e histórico CSV]
+  D --> I
+  D --> J[Matplotlib e relatórios PNG]
 ```
 
-### Responsabilidades dos módulos
-
-| Módulo | Responsabilidade |
+| Arquivo ou pasta | Responsabilidade |
 |---|---|
-| `main.py` | Menu, fluxo da aplicação e apresentação das informações. |
-| `config.py` | URLs das APIs, parâmetros e caminhos do projeto. |
-| `services/geocoding.py` | Pesquisa de cidades e recuperação de coordenadas. |
-| `services/weather.py` | Consulta das condições atuais e da previsão. |
-| `services/http_client.py` | Requisições HTTP, timeout e tratamento de erros da API. |
-| `analysis/temperature.py` | Cálculo das estatísticas de temperatura. |
-| `storage/history.py` | Gravação, leitura e compatibilidade do histórico CSV. |
-| `visualization/charts.py` | Criação dos gráficos meteorológicos em PNG. |
-| `utils/weather_codes.py` | Conversão dos códigos meteorológicos em descrições. |
-| `tests/` | Testes automatizados dos principais componentes. |
+| `index.html` e `dashboard.js` | Layout, tema, paisagem, busca, favoritos, gráficos e detalhes da previsão. |
+| `extras.js` e `map.js` | Qualidade do ar, cruzamento de dados entre cidades, histórico, geolocalização, avisos e mapa. |
+| `install.js`, `manifest.webmanifest` e `sw.js` | Instalação, ícones, identidade do aplicativo e cache dos arquivos da interface. |
+| `web.py` | Servidor HTTP local, rotas JSON, consulta em lote e verificação geográfica dos polígonos de avisos. |
+| `main.py` e `config.py` | Menu do terminal, parâmetros meteorológicos, caminhos e configurações. |
+| `services/` e `utils/` | Busca geográfica, comunicação HTTP e interpretação dos códigos meteorológicos WMO. |
+| `analysis/`, `storage/` e `visualization/` | Estatísticas, persistência em CSV e gráficos Matplotlib. |
 
----
+### Rotas do servidor local
 
-## Stack tecnológica
-
-| Camada | Tecnologia | Utilização |
+| Método | Caminho | Resultado |
 |---|---|---|
-| Linguagem | Python 3.10+ | Implementação da aplicação. |
-| Requisições HTTP | Requests | Comunicação com as APIs. |
-| Dados | JSON | Interpretação das respostas meteorológicas. |
-| Persistência | CSV | Armazenamento local do histórico. |
-| Visualização | Matplotlib | Geração dos gráficos. |
-| Testes | Unittest | Testes automatizados sem dependência de framework externo. |
+| GET | `/` | Interface do painel. |
+| GET | `/cities?q=Curitiba` | Correspondências da busca no Brasil. |
+| GET | `/history` | Até dez consultas recentes, começando pela mais nova. |
+| POST | `/forecast` | Previsão, estatísticas e descrições, sem gravar no CSV. |
+| POST | `/consult` | Previsão com registro da consulta no CSV. |
+| POST | `/region` | Nove pontos meteorológicos obtidos em uma requisição em lote. |
+| POST | `/air` | Índice europeu e concentrações de poluentes. |
+| POST | `/alerts` | Avisos que abrangem o ponto e indicação de consulta parcial. |
+| POST | `/past` | Dados diários do período anterior e do dia atual. O gráfico exclui o dia em andamento. |
+
+As rotas POST recebem uma localização em JSON e verificam a origem local do navegador. Exemplo de corpo de requisição para Curitiba.
+
+```json
+{
+  "name": "Curitiba",
+  "admin1": "Paraná",
+  "latitude": -25.43,
+  "longitude": -49.27
+}
+```
+
+O servidor aceita `127.0.0.1:5182` e `localhost:5182`. Os arquivos estáticos são servidos por uma lista explícita. A pasta de dados não é publicada como diretório estático.
 
 ---
 
@@ -196,6 +152,33 @@ python -m pip install -r requirements.txt
 
 ### 4. Execute a aplicação
 
+Para abrir o painel, execute na pasta do projeto com o ambiente virtual ativo.
+
+```bash
+python web.py
+```
+
+Acesse [Isobara local](http://127.0.0.1:5182/) e mantenha o processo em execução. Use Ctrl+C para encerrar. Abrir o HTML diretamente não inicia as APIs locais.
+
+### Primeira consulta
+
+1. Digite ao menos dois caracteres em **Buscar cidade** e selecione o município pelo estado.
+2. Confira o horário local junto ao nome e use o botão de atualização para buscar novos dados.
+3. Abra **Comparar** e procure outra cidade ou selecione um favorito.
+4. Para consultar um dia completo, escolha uma linha em **Próximos 7 dias**.
+
+O frontend usa HTML, CSS e JavaScript sem etapa de compilação. Não é preciso instalar Node.js para executar o painel. O mapa carrega o Leaflet 1.9.4 sob demanda.
+
+### Instalação e acesso offline
+
+Selecione **Instalar app** em um navegador compatível. Após o primeiro carregamento online, o navegador pode reabrir a interface e a última previsão de cidade salva. O painel identifica os dados anteriores. Mapas, avisos e consultas novas exigem conexão. O modo escuro e os favoritos ficam no navegador.
+
+O servidor está restrito ao próprio computador. Para instalar em outro dispositivo, a aplicação precisa de uma versão hospedada em HTTPS. Antes de publicar, separe o histórico por usuário e revise o acesso às APIs locais e ao CSV.
+
+### Terminal
+
+O menu original continua disponível pelo comando abaixo.
+
 ```bash
 python main.py
 ```
@@ -237,8 +220,10 @@ Para executar os testes a partir da pasta raiz:
 python -m unittest discover -v
 ```
 
-A suíte atual contém **6 testes**, cobrindo:
+A suíte inclui testes para os seguintes comportamentos.
 
+- Geometria dos avisos do INMET e distinção entre respostas vazias, incompletas e indisponíveis.
+- Consulta regional em lote e arquivos necessários à instalação do painel.
 - Salvamento e leitura do histórico CSV.
 - Migração do formato antigo do histórico.
 - Cálculo das estatísticas de temperatura.
@@ -248,56 +233,48 @@ A suíte atual contém **6 testes**, cobrindo:
 
 ---
 
-## Estrutura do projeto
+### Verificação manual da interface
 
-```text
-isobara-weather/
-├── analysis/
-│   ├── __init__.py
-│   └── temperature.py
-├── data/
-│   └── .gitkeep
-├── reports/
-│   └── .gitkeep
-├── services/
-│   ├── __init__.py
-│   ├── geocoding.py
-│   ├── http_client.py
-│   └── weather.py
-├── storage/
-│   ├── __init__.py
-│   └── history.py
-├── tests/
-│   ├── __init__.py
-│   ├── test_history.py
-│   ├── test_temperature.py
-│   └── test_weather_codes.py
-├── utils/
-│   ├── __init__.py
-│   └── weather_codes.py
-├── visualization/
-│   ├── __init__.py
-│   └── charts.py
-├── .gitignore
-├── config.py
-├── main.py
-├── requirements-dev.txt
-├── requirements.txt
-└── README.md
-```
+Os testes Python cobrem funções e contratos locais. Para verificar a integração com o navegador, faça uma consulta real, alterne o tema e recarregue a página. Confira a persistência do tema, a seleção de uma hora, a tabela de um dia, o mapa e a comparação. Depois de uma consulta online, recarregue a página sem rede e confira se a previsão aparece identificada como anterior.
+
+## Privacidade e limitações
+
+- **Dados locais.** Favoritos, cidade, tema e última previsão ficam no armazenamento do navegador. Limpar os dados do site remove essas preferências e o cache. O CSV do computador é independente.
+- **Localização.** O navegador solicita permissão. As coordenadas são arredondadas a duas casas decimais antes da consulta. A posição não entra automaticamente no CSV nem na previsão offline. Favoritar o ponto guarda as coordenadas aproximadas no navegador.
+- **Serviços externos.** A busca envia o texto para a Open-Meteo e a previsão usa coordenadas. Ao abrir o mapa, o navegador baixa o Leaflet do unpkg e solicita as imagens da região ao OpenStreetMap.
+- **Avisos.** O painel verifica o ponto selecionado, que pode representar apenas o centro da cidade. Os horários dos avisos seguem Brasília. A lista é consultada ao carregar ou atualizar a previsão e pode ficar em cache por até três minutos. Não há envio de notificações em segundo plano. Consulte o [portal do INMET](https://alertas2.inmet.gov.br/) para orientações oficiais.
+- **Uso local.** O servidor compartilha o CSV entre os navegadores que o acessam no computador. A versão atual não inclui autenticação nem isolamento entre usuários.
+
+## Solução de problemas
+
+| Sintoma | O que verificar |
+|---|---|
+| A página não abre | Confirme se `python web.py` está em execução e se a porta 5182 está livre. |
+| O navegador mostra dados anteriores | Reconecte a internet, mantenha o servidor ativo e atualize a previsão. |
+| O mapa não carrega | Verifique o acesso a unpkg e aos blocos de mapa do OpenStreetMap. |
+| A localização foi negada | Ajuste a permissão do site no navegador ou pesquise a cidade pelo nome. |
+| A opção de instalar não aparece | Confira se o navegador suporta a instalação, se está fora da navegação privada e se o app já foi instalado. |
+| O INMET aparece indisponível | Verifique o portal oficial. Uma falha de consulta não confirma ausência de avisos. |
 
 ---
 
 ## Fonte e atribuição dos dados
 
-Os dados meteorológicos são fornecidos pela **Open-Meteo**:
+| Fonte | Uso no Isobara |
+|---|---|
+| [Open-Meteo](https://open-meteo.com/) | Geocodificação, condições atuais, previsão e estimativas históricas. |
+| [CAMS via Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) | Índice europeu e estimativas de poluentes. |
+| [INMET](https://alertas2.inmet.gov.br/) | Avisos meteorológicos e áreas de abrangência no Brasil. |
+| [OpenStreetMap e colaboradores](https://www.openstreetmap.org/copyright) | Cartografia exibida com [Leaflet](https://leafletjs.com/). |
+
+Referências da Open-Meteo
 
 - [Documentação da Forecast API](https://open-meteo.com/en/docs)
 - [Documentação da Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
 - [Termos de uso](https://open-meteo.com/en/terms)
 - [Preços e limites da API](https://open-meteo.com/en/pricing)
 
-A licença dos dados é **Creative Commons Attribution 4.0 International (CC BY 4.0)**. Ao redistribuir ou exibir dados da Open-Meteo, mantenha a atribuição e o link para a fonte:
+A licença dos dados da Open-Meteo é **Creative Commons Attribution 4.0 International (CC BY 4.0)**. Ao redistribuir ou exibir dados da Open-Meteo, mantenha a atribuição e o link para a fonte:
 
 > Weather data by [Open-Meteo.com](https://open-meteo.com/)
 

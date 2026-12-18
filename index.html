@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isobara • Previsão do tempo</title>
+<script>
+document.documentElement.classList.toggle('dark',
+  (localStorage.getItem('isobara-theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark');
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#08776c">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f7;color:#153b40;font:15px "Segoe UI",sans-serif}
+header{background:white;border-bottom:1px solid #dfe8e8}
+nav,main{width:min(1180px,92%);margin:auto}
+nav,button,.row,h2,.brand,form{display:flex;align-items:center;gap:10px}
+nav{height:82px;gap:24px}
+.brand{font-size:27px;font-weight:700;letter-spacing:-1px}
+svg{width:21px;height:21px;flex:none;vertical-align:middle}
+.brand svg{width:41px;height:41px}
+button,input{font:inherit;color:inherit;background:none;border:none}
+button{cursor:pointer;padding:10px;border-radius:10px;font-weight:500;justify-content:center}
+button:hover,button[aria-pressed=true]{background:#dcf3ee;color:#006e61}
+:focus-visible{outline:3px solid #008578}
+form{position:relative;margin:auto;background:#f4f7f8;border:1px solid #dce6e7;border-radius:24px;width:40%;padding:11px 17px;color:#526b72}
+input{width:100%;outline:none!important}
+form:focus-within{border-color:#008578}
+#results{position:absolute;top:110%;left:0;width:100%;max-height:48vh;overflow:auto;background:white;box-shadow:0 10px 32px #1233;z-index:5;border-radius:16px}
+#results button,dialog section button{width:100%;justify-content:start;text-align:left;padding:14px}
+main{padding:28px 0}
+#status:not(:empty){padding:12px}
+article{background:white;border:1px solid #dfe9e9;border-radius:21px;overflow:hidden}
+#hero{position:relative;background:#d8eeed;border:none;padding:31px 38px}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#hero section{position:relative}
+h1,h2,p{margin:0}
+h1{font-size:28px;letter-spacing:-.8px}
+h2{font-size:19px;letter-spacing:-.45px}
+h2 svg,#metrics svg,nav button svg,#hero button{color:#007a70}
+#date{margin-top:4px;font-size:14px}
+#temp{font-size:89px;font-weight:500;line-height:1.25;letter-spacing:-5px}
+#temp sup{font-size:.5em;vertical-align:super;letter-spacing:-2px}
+#condition{font-size:20px;font-weight:600}
+#condition svg{width:38px;height:38px}
+#range{margin-top:10px;font-weight:500}
+#metrics{display:grid;grid-template-columns:repeat(5,1fr);padding:23px 0}
+#metrics div{padding-left:15%;border-left:1px solid #e1eaea;display:grid;grid-template-columns:auto 1fr;gap:3px 13px;align-items:center}
+#metrics div:first-child{border:none}
+#metrics svg{grid-row:span 2;width:27px;height:27px}
+small,#metrics span,footer{color:#516970;font-size:14px}
+b{font-size:19px;font-weight:600}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;margin-top:22px}
+.grid article{padding:24px;min-width:0}
+.spread{justify-content:space-between}
+#tabs{display:flex;background:#f3f6f6;border-radius:10px;padding:3px}
+#tabs button{font-size:14px;padding:7px 11px}
+#tabs button[aria-pressed=true]{background:#087b71;color:white}
+#plot{width:100%;height:auto;margin:24px 0 12px}
+.columns{display:flex;justify-content:space-around;text-align:center}
+.columns div{flex:1}
+.columns svg,.day svg{width:31px;height:31px}
+.columns small{display:block;margin-top:9px}
+.day{display:grid;grid-template-columns:1.5fr 1fr 1.3fr .7fr .7fr;align-items:center;height:47px;border-bottom:1px solid #edf1f1}
+.day:last-child{border:none}
+.day span:last-child,.day strong{text-align:right}
+.day span:last-child{color:#607379}
+.rain{color:#2578aa;font-size:14px}
+.rain svg{width:16px;height:16px}
+#week{margin-top:13px}
+#stats{margin-top:22px;padding:24px}
+#stats section{display:flex;justify-content:space-between;margin-top:20px;gap:16px;flex-wrap:wrap}
+#stats b{display:block;margin-top:4px}
+footer{text-align:center;margin-top:24px}
+a{color:#006c62}
+dialog{width:min(450px,94%);border:0;border-radius:18px;color:inherit;padding:22px}
+dialog::backdrop{background:#123b4166}
+dialog p{padding:14px 0;border-top:1px solid #deeaea}
+@media(max-width:1000px){
+.grid{grid-template-columns:1fr}#metrics div{padding-left:7%}nav{gap:8px}}
+@media(max-width:760px){
+nav{height:auto;flex-wrap:wrap;padding:12px 0}.brand{margin-right:auto}
+nav button span{display:none}form{order:3;width:100%}
+main{padding:15px 0}#hero{padding:20px}h1{font-size:22px}
+#temp{font-size:68px}#condition{font-size:17px}
+#scene{width:150%;left:-50%;opacity:.67;mask-image:linear-gradient(90deg,transparent 32%,#0006 60%,black 85%)}
+#chart{overflow-x:auto}
+#chart>svg,#chart>.columns{min-width:495px}
+#hero section{text-shadow:0 0 6px #e5fafa,0 0 12px white}
+#metrics{grid-template-columns:repeat(3,1fr);row-gap:18px;padding:17px 0}
+#metrics div{display:flex;flex-direction:column;padding:0}
+#metrics div:nth-child(4){border:none}
+#metrics span,small{font-size:13px}b{font-size:16px}
+.grid article{padding:16px}.spread{flex-wrap:wrap}
+.columns svg{width:25px}#stats section div{width:45%}
+}
+.dark{color-scheme:dark}
+.dark body{background:#091921;color:#e8f6f6}
+.dark :is(header,article,dialog,#results){background:#112731;border-color:#24404d}
+.dark :is(form,#tabs,#hero){background:#193643;color:#e2f6fa;border-color:#375562}
+.dark input::placeholder{color:#b7cbd4}
+.dark :is(small,footer,#metrics span,.day span:last-child){color:#b6cfd9}
+.dark :is(h2 svg,#metrics svg,nav button svg,#hero button,a,.pager button){color:#62dfca}
+.dark :is(button:hover,button[aria-pressed=true]){background:#204a50;color:#8df4df}
+.dark :is(#metrics div,.day,dialog p,td,th){border-color:#294754}
+.dark .rain{color:#84ccff}
+.dark #plot text{fill:#e1faf9}
+.dark #plot circle{fill:#112731;stroke:#58ddc4}
+.dark #plot path[fill=none]{stroke:#58ddc4}
+.dark #plot path[stroke-dasharray]{stroke:#42606e}
+.dark #hero section{text-shadow:0 1px 5px #071b2d}
+#refresh{display:inline-flex;vertical-align:middle;padding:6px}
+#refresh svg{width:17px;height:17px}
+.day{width:100%;text-align:left;padding:0 4px;border-radius:6px;gap:3px;grid-template-columns:1.5fr 1fr 1.3fr .7fr .7fr 16px}
+.day:after{content:'›';text-align:right;font-size:20px}
+.day span:nth-child(5){text-align:right}
+.pager{margin-top:13px;gap:4px}
+.pager button{padding:0 10px;font-size:23px;color:#08776c}
+.pager button:disabled{opacity:.35;cursor:default}
+#chart{overflow-x:auto;scrollbar-width:thin}
+#chart>svg,#chart>.columns{width:300%;min-width:1536px}
+#plot{margin:6px 0}
+.columns{padding-bottom:10px}
+.columns button{display:block;flex:1;padding:5px 0}
+#details{padding:24px;margin-top:22px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:23px 14px;margin:22px 0 0}
+.facts dd{margin:4px 0 0;font-size:19px;font-weight:600}
+dialog{width:min(630px,94%);max-height:86vh}
+dialog .facts{grid-template-columns:repeat(3,1fr);margin-bottom:22px}
+.scroll{overflow:auto;max-height:40vh}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:center;padding:9px 5px;border-bottom:1px solid #dfe9e9}
+th{position:sticky;top:0;background:#e1f4f2;color:#134946}
+.dark th{background:#214752;color:white}
+@media(max-width:760px){
+ .facts,dialog .facts{grid-template-columns:repeat(2,1fr)}
+ #details,dialog{padding:16px}
+ nav{gap:3px}.brand{font-size:23px}
+ #tabs button{padding:8px}
+ .day{font-size:14px}
+ td,th{font-size:13px;padding:9px 2px}
+ td svg{width:16px}
+}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:-11px 0 14px}
+.tools button{font-size:14px}
+.tools svg{width:18px;color:#08776c}
+.dark .tools svg{color:#62dfca}
+#install{margin-left:auto}
+#bulletin{margin-top:16px;padding:14px 20px;line-height:1.6}
+#bulletin summary{cursor:pointer;font-weight:600}
+#bulletin.warning{border-left:5px solid #ea9826}
+#bulletin p{margin-top:8px}
+#air{margin-top:22px;padding:24px}
+#air .facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:16px}
+#air h2{margin-bottom:10px}
+#air meter{width:120px;accent-color:#008a79}
+dialog:has(#map),dialog:has(#past){width:min(870px,96%)}
+#map{height:min(52vh,460px);border-radius:14px;margin:12px 0;background:#dce9e9;color:#173a43}
+#map .leaflet-tooltip{background:#103a42;color:white;border:none;border-radius:12px;font:bold 14px "Segoe UI";padding:5px 10px}
+#map .leaflet-tooltip:before{display:none}
+#map .leaflet-control a{color:#075854}
+dialog input,select{padding:10px;border:1px solid #81999e;border-radius:10px;outline-offset:2px;font:inherit}
+dialog input:focus{border-color:#008578;box-shadow:0 0 0 2px #008578}
+dialog .row{flex-wrap:wrap}
+#past{display:flex;align-items:end;height:205px;gap:3px;margin-top:14px}
+#past button{flex:1;position:relative;height:100%;min-width:0;padding:0;border-radius:4px}
+#past i{position:absolute;width:72%;border-radius:5px;background:linear-gradient(#f4a638,#1aa898)}
+#past .water{background:#389fd5}
+#past button[aria-pressed=true]{outline:2px solid #189988}
+#pastDate{padding:10px 0}
+#pastData{margin-top:14px}
+#offline{color:#9e4800}
+.dark #offline{color:#ffbf70}
+@media(max-width:650px){
+ .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+ .tools button{padding:8px 0;font-size:12px;gap:4px}
+ #install{margin:auto}
+ #air{padding:16px}
+ #past{gap:1px}
+}
+</style>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 42 42" fill="none" stroke="#068579" stroke-width="3.5" stroke-linecap="round"><circle cx="26" cy="13" r="9" fill="#ffb545" stroke="none"/><path d="M4 19Q11 13 21 19T38 19M4 26Q11 20 21 26T38 26M7 33Q13 28 21 33T35 33"/></svg>Isobara</div>
+<form role="search"><i data-icon="search"></i><input type="search" aria-label="Buscar cidade" placeholder="Buscar cidade..." maxlength="100" autocomplete="off"><div id="results" role="status"></div></form>
+<button id="saved" aria-label="Favoritos"><i data-icon="star"></i><span>Favoritos</span></button>
+<button id="history" aria-label="Histórico"><i data-icon="history"></i><span>Histórico</span></button>
+<button id="theme" aria-label="Modo escuro"></button>
+</nav></header>
+<main>
+<div class="tools">
+<button id="gps"><i data-icon="locate"></i>Localização</button>
+<button id="openMap"><i data-icon="map"></i>Mapa</button>
+<button id="compare"><i data-icon="compare"></i>Comparar</button>
+<button id="climate"><i data-icon="graph"></i>Últimos 30 dias</button>
+<button id="install"><i data-icon="install"></i>Instalar app</button>
+</div>
+<div id="offline" role="status"></div>
+<div id="status" role="status">Consultando previsão…</div>
+<div id="panel" hidden>
+<article>
+<div id="hero">
+<canvas id="scene" aria-hidden="true"></canvas>
+<section>
+<div class="row"><i data-icon="pin"></i><h1></h1><button id="favorite" aria-label="Favoritar cidade"></button></div>
+<div><span id="date"></span> <button id="refresh" aria-label="Atualizar previsão" title="Atualizar previsão"><i data-icon="refresh"></i></button></div><div id="temp"></div>
+<div class="row" id="condition"></div><p id="range"></p>
+</section>
+</div>
+<div id="metrics"></div>
+</article>
+<article id="bulletin" aria-live="polite"></article>
+<div class="grid">
+<article><div class="row spread"><h2><i data-icon="clock"></i>Previsão por hora</h2>
+<div id="tabs"><button>Temperatura</button><button>Chuva</button><button>Vento</button></div></div>
+<div class="row pager"><small style="margin-right:auto">Próximas 24 horas</small><button id="prev" aria-label="Horas anteriores">‹</button><button id="next" aria-label="Próximas horas">›</button></div>
+<div id="chart" tabindex="0" aria-label="Previsão das próximas 24 horas"></div></article>
+<article><h2><i data-icon="calendar"></i>Próximos 7 dias</h2><div id="week"></div></article>
+</div>
+<article id="details"><h2>Condições em detalhe</h2><dl class="facts"></dl></article>
+<article id="air"><h2><i data-icon="wind"></i>Qualidade do ar</h2>
+<section aria-live="polite"></section>
+<small>Estimativas do CAMS via <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> · Concentrações em µg/m³</small></article>
+<article id="stats"></article>
+</div>
+<footer>Dados de <a href="https://open-meteo.com/">Open-Meteo</a> · Horários locais da cidade</footer>
+</main>
+<dialog aria-labelledby="title"><div class="row spread"><h2 id="title"></h2><button aria-label="Fechar">✕</button></div><section></section></dialog>
+<script src="dashboard.js"></script>
+<script src="map.js"></script>
+<script src="install.js"></script>
+<script src="extras.js"></script>
+</html>
