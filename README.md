@@ -284,16 +284,22 @@ A API gratuita é destinada a uso não comercial. Consulte os termos oficiais da
 
 ## Objetivo do projeto
 
-O Isobara foi desenvolvido como projeto de estudo e portfólio para consolidar conhecimentos de Python e praticar conceitos utilizados no desenvolvimento de software:
+O Isobara foi desenvolvido individualmente ao longo de dezembro de 2026 como projeto final para concluir o curso de Python da **Codédex**. A proposta foi aplicar, em uma solução prática, os conhecimentos desenvolvidos durante o curso e transformá-los em uma aplicação de consulta e análise meteorológica. A versão atual reúne um aplicativo de terminal em Python e um painel web responsivo, com recursos de PWA, integração com serviços externos, persistência local e visualização de dados.
 
-- Consumo de APIs REST e requisições HTTP.
-- Manipulação de listas, dicionários e dados JSON.
-- Organização de código em módulos e separação de responsabilidades.
-- Tratamento de exceções e validação de respostas externas.
-- Persistência de dados em arquivos CSV.
-- Análise estatística básica de dados meteorológicos.
-- Visualização de dados com Matplotlib.
-- Testes automatizados com Unittest.
+Durante o desenvolvimento, pratiquei e consolidei conceitos utilizados no desenvolvimento de software:
+
+- Consumo de APIs e realização de requisições HTTP.
+- Manipulação, validação e interpretação de dados JSON.
+- Organização de código Python em módulos e separação de responsabilidades.
+- Tratamento de exceções e respostas incompletas de serviços externos.
+- Persistência de informações em arquivos CSV e migração de formatos anteriores.
+- Análise estatística de dados meteorológicos.
+- Visualização de dados e geração de gráficos com Matplotlib.
+- Integração entre o back-end Python e uma interface web em HTML, CSS e JavaScript.
+- Criação de rotas HTTP locais para disponibilizar dados ao painel.
+- Testes automatizados com o módulo `unittest`.
+
+O projeto representa a aplicação prática dos conteúdos estudados no curso e uma oportunidade de explorar conceitos além do exercício isolado, conectando diferentes módulos em uma solução funcional.
 
 ## Autor
 
